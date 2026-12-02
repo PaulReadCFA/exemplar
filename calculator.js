@@ -26,6 +26,9 @@ import {
   updateToggleButtonStates as applyToggleButtons,
   announceView,
   VIEW_ANNOUNCEMENTS,
+  shouldForceTable,
+  announceResult,
+  clearResultAnnouncement,
 } from './view-toggle.js';
 import { applyTableRoles } from './table-roles.js';
 
@@ -722,7 +725,7 @@ function setView(view) {
 }
 
 function detectNarrowScreen() {
-  const narrow = window.innerWidth <= 600;
+  const narrow = shouldForceTable();
   const helper = $('#chart-helper-text');
 
   if (narrow) {
@@ -766,16 +769,12 @@ function setupSkipLinks() {
   });
 }
 
-/* ---------- Live region: compact results update ---------- */
+/* ---------- Live region: headline result ---------- */
 
-const announceCalculation = debounce(() => {
-  const region = $('#calculation-announcement');
-  if (!region) return;
-  region.textContent = '';
-  setTimeout(() => {
-    region.textContent = 'Results updated. Check the Results section for current values.';
-  }, 50);
-}, 1200);
+/** Headline figure only: the final amount. Everything else stays in the Results card. */
+function announceCalculation(finalAmount) {
+  announceResult(`Final amount, ${fmtMoneySpeech(finalAmount)}.`);
+}
 
 /* ---------- Main update ---------- */
 
@@ -791,6 +790,7 @@ function refreshAll() {
   if (hasErrors(errors)) {
     destroyChart();
     lastGoodSeries = null;
+    clearResultAnnouncement();
     return;
   }
 
@@ -814,7 +814,7 @@ function refreshAll() {
   if (showChart) {
     renderChart(xs, ys);
   }
-  announceCalculation();
+  announceCalculation(ys[ys.length - 1]);
 }
 
 const onInput = debounce(refreshAll, 250);

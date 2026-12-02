@@ -73,3 +73,50 @@ export function applyChartTableVisibility({
     if (canvas) canvas.tabIndex = -1;
   }
 }
+
+/**
+ * Below this viewport width (CSS px) the table is the only view.
+ * 768px matches the 48em point where tables reflow into cards, and it is
+ * reached at 200% browser zoom on a typical 1280–1440px window (WCAG 1.4.4).
+ * The width is the iframe's own when embedded, so it follows zoom in Canvas too.
+ */
+export const FORCE_TABLE_BELOW_PX = 768;
+
+export function shouldForceTable() {
+  return window.innerWidth < FORCE_TABLE_BELOW_PX;
+}
+
+/**
+ * Announce the explorer's headline figure (one value, with label and unit)
+ * after the learner stops editing. Pass a short sentence such as
+ * "Final amount, USD1,629." — never the whole results card.
+ * Skips repeats so unchanged headlines stay silent.
+ */
+const resultTimers = {};
+
+export function announceResult(
+  text,
+  { regionId = 'calculation-announcement', delay = 1200, suffix = ' Full results below.' } = {}
+) {
+  const el = document.getElementById(regionId);
+  if (!el) return;
+  clearTimeout(resultTimers[regionId]);
+  resultTimers[regionId] = setTimeout(() => {
+    const message = `${text}${suffix}`;
+    if (el.dataset.lastAnnounced === message) return;
+    el.dataset.lastAnnounced = message;
+    el.textContent = '';
+    setTimeout(() => {
+      el.textContent = message;
+    }, 50);
+  }, delay);
+}
+
+/** Call when inputs are invalid: stay silent about results and allow a repeat later. */
+export function clearResultAnnouncement(regionId = 'calculation-announcement') {
+  clearTimeout(resultTimers[regionId]);
+  const el = document.getElementById(regionId);
+  if (!el) return;
+  delete el.dataset.lastAnnounced;
+  el.textContent = '';
+}

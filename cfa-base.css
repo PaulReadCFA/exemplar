@@ -1747,7 +1747,8 @@ button[title]:not([title=""]):hover::before {
   border-color: var(--color-gray-300) !important;
 }
 
-@media (max-width: 600px) {
+/* Keep in step with FORCE_TABLE_BELOW_PX (768) in view-toggle.js. */
+@media (max-width: 767px) {
   .force-table #chart-container {
     display: none !important;
   }

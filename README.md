@@ -85,7 +85,7 @@ Full **equation explorer** course flow (A → B → C) still assumes all four ca
 
 **Full four-card explorers** rely on the IDs below. **Slim layouts** keep only the subset they still use; delete the rest from HTML and JS together. All IDs are defined against **this** `cfa-base.css` (copied from the shared dividend base). If you rename them, update CSS or JS accordingly.
 
-- **Chart / table toggle (narrow screens):** `body.force-table` (set when `window.innerWidth <= 600`), `#view-chart-btn`, `#view-table-btn`, `#chart-container`, `#table-container`.
+- **Chart / table toggle (narrow screens):** `body.force-table` (set when `shouldForceTable()` is true, i.e. the viewport is under 768 CSS px, which 200% zoom reaches on a typical desktop window), `#view-chart-btn`, `#view-table-btn`, `#chart-container`, `#table-container`.
 - **Validation:** `#validation-summary`, `#validation-list`; summary uses `.validation-summary`, `.validation-title`.
 - **Structure:** `.container` → `main.content` → `.card` → `.card-title`, `.card-content`.
 - **Dynamic mounts:** `#dynamic-mathml-equation`, `#table-body`, `#results-content`, `#view-announcement`, `#calculation-announcement`.
@@ -132,7 +132,7 @@ Equation-explorer **variable colours** (`--var-*` and the aliases like `--color-
 2. **Inputs first** — calculator card before equation/visualizer (accessibility / SME pattern from existing explorers).
 3. **MathJax** — Use config consistent with siblings (`MML_HTMLorMML` when injecting MathML); enable `menuSettings.explorer: true` so the accessibility menu / Explorer matches the bundled `accessibility-menu.js`. After typeset, strip stray MathJax `tabindex` **outside** the live equation container only (`#dynamic-equation-container`), so Explorer can manage focus inside the dynamic math.
 4. **Chart.js** — Destroy the previous instance before creating a new one. Respect reduced motion via **`matchMedia('(prefers-reduced-motion: reduce)')`** in JS (canvas does not read CSS `@media`): disable chart `animation`, shorten `transitions`, set `plugins.tooltip.animation` off, and optionally re-render when the media query changes.
-5. **Live regions** — Polite announcements for calculation/view updates; assertive for validation errors where appropriate.
+5. **Live regions** — One polite announcement per calculation, naming the **headline** figure only (this exemplar says the final amount), through `announceResult()` in `view-toggle.js`; a view announcement when the toggle changes; the validation **count** when the summary appears. Results stay silent while inputs are invalid, and no result box carries its own `aria-live`. Choose the headline from the spec's `headline` output.
 6. **No raw non-finite numbers in the UI** — Never show `NaN`, `Infinity`, or `-Infinity` in results, tables, charts, MathML, or screen-reader text. Use validation, pre-render guards (`Number.isFinite`), and/or safe formatters (placeholders like `—` plus clear copy when inputs cannot produce a real value). Keep equation, results, chart, and table behavior consistent.
 7. **Cap numeric input length** — Do not allow unbounded typing or paste into calculator fields. `maxlength` on `type="number"` is not dependable; enforce a max raw string length in JS. **Default:** 6 characters for numeric fields; **10** for comma-formatted currency **text** inputs (principal, PMT, etc.) where commas add length.
 8. **Small screens** — Long labels plus `nowrap` flex rows can force horizontal overflow and scrollbars. At narrow breakpoints, allow label/control to wrap or stack, keep `max-width: 100%` / `min-width: 0` on flex children as needed, and place block-level validation (e.g. summary) so the **whole** input group shifts consistently rather than individual rows reflowing oddly when errors appear.
@@ -146,10 +146,10 @@ These apply to every explorer copied from this folder, including ones this exemp
 |---------|------|
 | Card titles | Title case, left-aligned (`Compound Interest Calculator`, `Dynamic Equation`) |
 | Input labels, axis titles, legend items | Sentence case, ending in a colon |
-| Variable colour | The letter only. Parentheses and the words around it stay neutral: `Annual rate (<span class="eq-var-6">𝑟</span>):` |
-| Money | `USD1,234.56` — ISO code, no space, no `$`, hundredths |
+| Variable colour | The letter only, and only from dark blue, bright blue, purple, teal, green, orange, grey. Parentheses and the words around it stay neutral: `Annual rate (<span class="eq-var-6">𝑟</span>):`. Red is for table values that are not a variable |
+| Money | ISO code, no space, no `$`. `USD100` when the amount is a whole number; `USD1,234.56` when the cents matter |
 | Years and period counts | Whole numbers |
-| Percentages | One decimal (`5.0%`) unless the brief asks for more |
+| Decimals and input steps | The fewest places that still show the idea. Whole-number steps when the learner should move by whole units. One decimal when the idea is in the tenths. Hundredths only when two results would otherwise look the same. Do not use a 0.01 step when a whole-number change makes the point |
 | Table note | Only when the table needs a caveat. `<p class="table-note"><em>Note:</em> Roman text.</p>` — do not italicize the whole line |
 | Body copy | Do not bold text that is not a heading |
 
@@ -280,7 +280,7 @@ Keep the four-card shell and the IDs in **HTML/JS contract** above. Domain look 
 
 `runSelfTests()` runs on load and writes to the console. This exemplar checks: defaults → **A ≈ 1,628.89**, empty principal, principal above max, and finite outputs. Copy that shape into a new explorer (defaults, empty, range, one singularity, `Number.isFinite`).
 
-Before handoff, run the browser / AT matrix in [`../_shared/README.md`](../_shared/README.md) (320px table, summary link, toggle announcement, reduced motion, VoiceOver on equation and chart). Full checklist: [`../AGENTS.md`](../AGENTS.md) definition of done.
+Before handoff, run the browser / AT matrix in [`../_shared/README.md`](../_shared/README.md) (320px table, 200% zoom, summary link, toggle announcement, headline announcement, reduced motion, VoiceOver on equation and chart) and the item-by-item [`../_shared/a11y-checklist.md`](../_shared/a11y-checklist.md). Full checklist: [`../AGENTS.md`](../AGENTS.md) definition of done.
 
 ## Model used in this exemplar
 
